@@ -1,0 +1,13 @@
+
+# Python virtual environments
+.venv/
+venv/
+**/.venv/
+**/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Trained models (exclude large model files)
+Random_Forest/saved_model/*.joblib

@@ -1,0 +1,24 @@
+{
+    "model": "Random Forest",
+    "n_estimators": 200,
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": null,
+    "random_state": 42,
+    "n_jobs": -1,
+    "target": "label",
+    "positive_class": "Attack (1)",
+    "excluded_features": [
+        "id",
+        "attack_cat"
+    ],
+    "categorical_features": [
+        "proto",
+        "service",
+        "state"
+    ],
+    "validation_split": 0.2,
+    "validation_random_state": 42,
+    "scikit_learn_version": "1.5.2"
+}
