@@ -1,4 +1,4 @@
-attack_cat,Total_Attacks,Detected_Attacks,Missed_Attacks,Recall
+attack_cat,Total_Attacks,Detected,Missed,Recall
 Fuzzers,6062,5491,571,0.9058066644671725
 Shellcode,378,376,2,0.9947089947089947
 Exploits,11132,11090,42,0.9962270930650378
