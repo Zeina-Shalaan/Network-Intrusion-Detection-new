@@ -1,0 +1,1 @@
+date,experiment,kernel,C,gamma,class_weight,training_rows,evaluation_rows,training_seconds,validation_f1_attack,validation_average_precision,notes

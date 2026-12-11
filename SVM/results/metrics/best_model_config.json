@@ -1,0 +1,13 @@
+{
+  "selection_rule": "Highest validation attack F1; tie-break by average precision, then attack recall.",
+  "selected_from": "full_train_linear only",
+  "kernel": "linear",
+  "C": 10.0,
+  "class_weight": null,
+  "gamma": null,
+  "validation_f1_attack": 0.9552455447141359,
+  "validation_average_precision": 0.9914774741766051,
+  "validation_recall_attack": 0.9925845238593992,
+  "validation_fpr": null,
+  "note": "RBF subset results are feasibility diagnostics and are not eligible for automatic final selection."
+}

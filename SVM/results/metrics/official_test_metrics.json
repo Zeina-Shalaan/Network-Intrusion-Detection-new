@@ -1,0 +1,21 @@
+{
+  "model": "LinearSVC",
+  "kernel": "linear",
+  "C": 10.0,
+  "class_weight": null,
+  "training_seconds": 27.63851030007936,
+  "training_cpu_seconds": 26.46875,
+  "peak_process_rss_mb": 536.3203125,
+  "test_records": 82332,
+  "accuracy": 0.8127945391828207,
+  "precision_attack": 0.75161892587422,
+  "recall_attack": 0.9857495808700256,
+  "f1_attack": 0.8529083361168106,
+  "roc_auc": 0.9541795515845855,
+  "average_precision_pr_auc": 0.9646269460317995,
+  "false_positive_rate": 0.3991081081081081,
+  "tn": 22233,
+  "fp": 14767,
+  "fn": 646,
+  "tp": 44686
+}
