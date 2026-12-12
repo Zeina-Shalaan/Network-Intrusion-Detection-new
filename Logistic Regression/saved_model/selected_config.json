@@ -1,0 +1,21 @@
+{
+  "selection_metric": "validation PR-AUC",
+  "final": {
+    "C": 100.0,
+    "penalty": "l2",
+    "class_weight": "balanced"
+  },
+  "alt_weight_counterpart": {
+    "C": 100.0,
+    "penalty": "l2",
+    "class_weight": "default"
+  },
+  "validation_metrics": {
+    "pr_auc": 0.9925094286544416,
+    "roc_auc": 0.9850149514013994,
+    "f1": 0.9506752789195537,
+    "precision": 0.9517530967877388,
+    "recall": 0.949599899451171,
+    "fpr": 0.10258928571428572
+  }
+}

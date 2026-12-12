@@ -1,0 +1,26 @@
+{
+    "model": "Logistic Regression",
+    "C": 100.0,
+    "penalty": "l2",
+    "class_weight": "balanced",
+    "solver": "liblinear",
+    "max_iter": 2000,
+    "random_state": 42,
+    "selection_metric": "validation PR-AUC",
+    "decision_threshold": 0.5,
+    "target": "label",
+    "positive_class": "Attack (1)",
+    "excluded_features": [
+        "id",
+        "attack_cat"
+    ],
+    "categorical_features": [
+        "proto",
+        "service",
+        "state"
+    ],
+    "scaled_features": "all numerical features (StandardScaler)",
+    "validation_split": 0.2,
+    "validation_random_state": 42,
+    "scikit_learn_version": "1.9.1"
+}
