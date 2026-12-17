@@ -1,0 +1,2 @@
+Model,Accuracy,Precision,Recall,F1,ROC-AUC,PR-AUC,FPR,Train_Time_Sec
+Decision Tree,0.8698,0.8302,0.9599,0.8903,0.8972,0.8657,0.2405,2.8109

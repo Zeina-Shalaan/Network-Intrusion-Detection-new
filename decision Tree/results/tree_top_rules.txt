@@ -1,0 +1,34 @@
+|--- sttl <= 61.00
+|   |--- sinpkt <= 0.00
+|   |   |--- proto_arp <= 0.50
+|   |   |   |--- state_INT <= 0.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- state_INT >  0.50
+|   |   |   |   |--- class: 1
+|   |   |--- proto_arp >  0.50
+|   |   |   |--- class: 0
+|   |--- sinpkt >  0.00
+|   |   |--- class: 0
+|--- sttl >  61.00
+|   |--- sbytes <= 201.00
+|   |   |--- smean <= 54.50
+|   |   |   |--- sloss <= 0.50
+|   |   |   |   |--- truncated branch of depth 17
+|   |   |   |--- sloss >  0.50
+|   |   |   |   |--- truncated branch of depth 2
+|   |   |--- smean >  54.50
+|   |   |   |--- proto_icmp <= 0.50
+|   |   |   |   |--- truncated branch of depth 17
+|   |   |   |--- proto_icmp >  0.50
+|   |   |   |   |--- class: 0
+|   |--- sbytes >  201.00
+|   |   |--- ct_srv_dst <= 2.50
+|   |   |   |--- ct_srv_dst <= 1.50
+|   |   |   |   |--- truncated branch of depth 17
+|   |   |   |--- ct_srv_dst >  1.50
+|   |   |   |   |--- truncated branch of depth 17
+|   |   |--- ct_srv_dst >  2.50
+|   |   |   |--- state_CON <= 0.50
+|   |   |   |   |--- truncated branch of depth 17
+|   |   |   |--- state_CON >  0.50
+|   |   |   |   |--- truncated branch of depth 3

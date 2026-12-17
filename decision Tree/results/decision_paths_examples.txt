@@ -1,0 +1,41 @@
+=== Decision Path Examples (Final Decision Tree, Depth=20) ===
+
+Example 1: Correctly Classified Normal Traffic (Test Row #1, attack_cat=Normal)
+  Path depth: 20 splits -> Predicted: Normal (0) (P(Attack)=0.2500)
+  - sttl = 254 > 61
+  - sbytes = 1762 > 201
+  - ct_srv_dst = 2 <= 2.5
+  - ct_srv_dst = 2 > 1.5
+  - ct_dst_src_ltm = 2 > 1.5
+  - tcprtt = 0 <= 0.08087
+  - ct_dst_sport_ltm = 1 <= 1.5
+  - service_ftp = 0 <= 0.5
+  - sload = 8.81e+08 > 1.697e+08
+  - sbytes = 1762 <= 2191
+  - smean = 881 > 513.5
+  - ct_src_dport_ltm = 1 <= 1.5
+  - ct_srv_src = 2 <= 4.5
+  - sload = 8.81e+08 > 1.952e+08
+  - ct_dst_ltm = 1 <= 7
+  - ct_src_ltm = 1 <= 12.5
+  - ct_srv_src = 2 <= 2.5
+  - sload = 8.81e+08 > 4.04e+08
+  - sbytes = 1762 > 1753
+  - smean = 881 <= 908
+
+Example 2: Correctly Detected Rare 'Worms' Attack (Test Row #387, attack_cat=Worms)
+  Path depth: 14 splits -> Predicted: Attack (1) (P(Attack)=1.0000)
+  - sttl = 254 > 61
+  - sbytes = 1308 > 201
+  - ct_srv_dst = 2 <= 2.5
+  - ct_srv_dst = 2 > 1.5
+  - ct_dst_src_ltm = 1 <= 1.5
+  - synack = 0.0144 <= 0.0967
+  - sbytes = 1308 > 231
+  - rate = 74.32 > 25.79
+  - ct_srv_src = 1 <= 5.5
+  - dur = 0.2018 > 9.5e-06
+  - stcpb = 2.213e+09 <= 4.241e+09
+  - ct_srv_src = 1 <= 2.5
+  - synack = 0.0144 <= 0.09194
+  - sbytes = 1308 > 831
