@@ -1,16 +1,19 @@
 {
   "selection_metric": "validation PR-AUC",
+  "threshold_selection": "max validation F1 over 0.1..0.9",
   "final": {
     "C": 100.0,
     "penalty": "l2",
-    "class_weight": "balanced"
+    "class_weight": "balanced",
+    "threshold": 0.3
   },
   "alt_weight_counterpart": {
     "C": 100.0,
     "penalty": "l2",
-    "class_weight": "default"
+    "class_weight": "default",
+    "threshold": 0.5
   },
-  "validation_metrics": {
+  "validation_metrics_at_0.5": {
     "pr_auc": 0.9925094286544416,
     "roc_auc": 0.9850149514013994,
     "f1": 0.9506752789195537,

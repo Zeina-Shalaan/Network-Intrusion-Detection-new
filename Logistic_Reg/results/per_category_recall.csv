@@ -1,0 +1,11 @@
+cat,n,detect_rate_balanced,detect_rate_default,delta_balanced_minus_default
+Worms,44,0.9773,0.9545,0.0227
+Shellcode,378,0.9894,0.9841,0.0053
+Backdoor,583,0.9897,0.9897,0.0
+Analysis,677,0.9143,0.9143,0.0
+Reconnaissance,3496,0.9966,0.9963,0.0003
+DoS,4089,0.9814,0.9809,0.0005
+Fuzzers,6062,0.9266,0.917,0.0096
+Exploits,11132,0.9659,0.9636,0.0022
+Generic,18871,0.9993,0.9993,0.0
+Normal,37000,0.3861,0.3842,0.002

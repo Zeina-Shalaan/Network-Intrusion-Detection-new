@@ -56,6 +56,7 @@ def save(fig, name):
 
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
+    # Load the preprocessor and both models (final model vs alternative) from disk.
     pre = pp.load_preprocessor(MODEL_DIR / "preprocessor.joblib")
     clf = joblib.load(MODEL_DIR / "logistic_regression.joblib")
     alt = joblib.load(MODEL_DIR / "logistic_regression_alt_weight.joblib")
@@ -63,42 +64,46 @@ def main() -> None:
 
     test = pd.read_csv(DATA / "UNSW_NB15_testing-set.csv")
     # attack_cat was cleaned in the EDA notebook and stored row-by-row next to
-    # the label. We never feed it to the model — it's only for the per-category
+    # the label. We never feed it to the model it's only for the per-category
     # breakdown — but it must line up with the test rows, so we check.
     cats = pd.read_csv(DATA / "analysis" / "test_attackcat_aligned.csv", index_col=0)
     assert (cats["label"].values == test["label"].values).all(), "attack_cat file misaligned"
+    #start evaluation on test set.
     X, y = test[pp.ALL_FEATURES], test[pp.TARGET_COLUMN].values
     Xt = pp.transform(pre, X)
-    prob = clf.predict_proba(Xt)[:, 1]
-    prob_alt = alt.predict_proba(Xt)[:, 1]
-    pred = (prob >= 0.5).astype(int)
-
+    prob = clf.predict_proba(Xt)[:, 1]  #probability of final model
+    prob_alt = alt.predict_proba(Xt)[:, 1] #probability of alternative model 
+    # Thresholds were tuned on validation in train.py, never on test.
+    thr, thr_alt = cfg["final"]["threshold"], cfg["alt_weight_counterpart"]["threshold"]
+    pred = (prob >= thr).astype(int)
     # --- headline metrics ---
-    # Default 0.5 threshold. We report the twin model (other class weight) too,
+    # We report the twin model (other class weight) too,
     # so the class-weighting comparison uses the same test rows.
-    metrics = {"final": {**cfg["final"], **binary_metrics(y, prob)},
-               "alt_weight": {**cfg["alt_weight_counterpart"], **binary_metrics(y, prob_alt)}}
+    metrics = { "final": {**cfg["final"],
+                **binary_metrics(y, prob, thr)},
+                "alt_weight": {**cfg["alt_weight_counterpart"],
+                **binary_metrics(y, prob_alt, thr_alt)}
+                }
     (RESULTS / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float), encoding="utf-8")
+
     report = classification_report(y, pred, target_names=["Normal", "Attack"], digits=4)
     (RESULTS / "classification_report.txt").write_text(report, encoding="utf-8")
     print(report)
 
-    # --- confusion matrix, ROC, PR ---
-    # ROC can look great even with many false alarms when classes are skewed;
-    # the PR curve is the more honest picture, so we plot both.
+    # confusion matrix
     fig, ax = plt.subplots(figsize=(5, 4))
     ConfusionMatrixDisplay.from_predictions(y, pred, display_labels=["Normal", "Attack"],
                                             cmap="Blues", values_format="d", ax=ax)
-    ax.set_title("Confusion matrix — official test set")
+    ax.set_title(f"Confusion matrix — official test set (threshold {thr})")
     save(fig, "confusion_matrix.png")
-
+    # ROC curve
     fig, ax = plt.subplots(figsize=(5, 4.5))
     RocCurveDisplay.from_predictions(y, prob, name="Final LR", ax=ax)
     RocCurveDisplay.from_predictions(y, prob_alt, name=f"{cfg['alt_weight_counterpart']['class_weight']} weight", ax=ax)
     ax.plot([0, 1], [0, 1], "k--", lw=1)
     ax.set_title("ROC curve — official test set")
     save(fig, "roc_curve.png")
-
+    # precision-recall curve 
     fig, ax = plt.subplots(figsize=(5, 4.5))
     PrecisionRecallDisplay.from_predictions(y, prob, name="Final LR", ax=ax)
     PrecisionRecallDisplay.from_predictions(y, prob_alt, name=f"{cfg['alt_weight_counterpart']['class_weight']} weight", ax=ax)
@@ -108,11 +113,10 @@ def main() -> None:
     save(fig, "pr_curve.png")
 
     # --- precision/recall trade-off across thresholds ---
-    # Lower threshold = catch more attacks but raise more false alarms; higher
-    # threshold = fewer false alarms but more missed attacks. This table makes
-    # that trade-off concrete in counts (fp = false alarms, fn = missed attacks).
-    # Reported for discussion only — the threshold is NOT tuned on the test set.
-    tradeoff = pd.DataFrame([{"threshold": t, **{k: v for k, v in binary_metrics(y, prob, t).items()
+    # Lower threshold =  more attacks but  more false alarms higherthreshold = fewer false alarms but more missed attacks
+   
+    tradeoff = pd.DataFrame([{"threshold": t, 
+                              **{k: v for k, v in binary_metrics(y, prob, t).items()
                                                   if k in ("precision", "recall", "f1", "fpr", "fp", "fn")}}
                              for t in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]])
     tradeoff.round(4).to_csv(RESULTS / "threshold_tradeoff.csv", index=False)
@@ -161,7 +165,7 @@ def main() -> None:
     # Here we check each category separately, for both class weightings.
     final_cw, alt_cw = cfg["final"]["class_weight"], cfg["alt_weight_counterpart"]["class_weight"]
     df = pd.DataFrame({"cat": cats["attack_cat_clean"].values,
-                       final_cw: pred, alt_cw: (prob_alt >= 0.5).astype(int)})
+                       final_cw: pred, alt_cw: (prob_alt >= thr_alt).astype(int)})
     # recall for attack categories; for Normal the column is the share flagged as attack (FPR)
     per_cat = df.groupby("cat").agg(n=("cat", "size"), **{f"detect_rate_{c}": (c, "mean") for c in (final_cw, alt_cw)})
     per_cat["delta_balanced_minus_default"] = per_cat["detect_rate_balanced"] - per_cat["detect_rate_default"]

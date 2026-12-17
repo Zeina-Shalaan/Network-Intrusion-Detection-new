@@ -3,9 +3,9 @@ train.py — Logistic Regression hyperparameter experiments + final model.
 
 What this script does, in plain words:
   1. Splits the official training file 80/20 (stratified) into train / validation.
-     The official test file is NOT touched here — it is saved for evaluate.py,
+     The official test file is NOT touched here  it is saved for evaluate.py,
      so none of our choices can be tuned to the test set by accident.
-  2. Fits the preprocessor (scaling + one-hot) on the 80% train part only.
+  2. Fits the preprocessor (scaling + encoding) on the 80% train part only.
   3. Tries every combination of
         C            in {0.001, 0.01, 0.1, 1, 10, 100}   (regularisation strength)
         penalty      in {l1, l2}
@@ -40,13 +40,15 @@ RESULTS = ROOT / "results"
 
 # Small C = strong regularisation (simpler model), large C = weak regularisation.
 # A log-spaced grid covers both extremes without too many fits.
+            #VStron,                 vweak
 C_VALUES = [0.001, 0.01, 0.1, 1, 10, 100]
-PENALTIES = ["l1", "l2"]
+PENALTIES = ["l1", "l2"] #L1 = Lasso abs val of coeff(eliminates some coeffs to 0), 
+#L2 = Ridge squared coeff. reduces magnitude of coeffs but keeps all features in model.
 CLASS_WEIGHTS = [None, "balanced"]
+THRESHOLDS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
 
 def load_split():
-    # Same split as the EDA notebook (seed 42), so numbers line up with the notes.
     df = pd.read_csv(DATA / "UNSW_NB15_training-set.csv")
     X, y = df[pp.ALL_FEATURES], df[pp.TARGET_COLUMN]
     return train_test_split(X, y, test_size=0.20, stratify=y, random_state=pp.SEED)
@@ -57,39 +59,40 @@ def make_model(C, penalty, class_weight) -> LogisticRegression:
     return LogisticRegression(C=C, penalty=penalty, class_weight=class_weight,
                               solver="liblinear", max_iter=2000, random_state=pp.SEED)
 
-
 def val_metrics(y, prob, thr=0.5) -> dict:
-    # Attack (label 1) is the positive class. FPR = share of normal traffic we
-    # wrongly flag — the number a SOC analyst feels as "alert fatigue".
+    # Attack (label 1)  FPR = false alarm rate 
     pred = (prob >= thr).astype(int)
     tn, fp, fn, tp = confusion_matrix(y, pred).ravel()
     return {
         "pr_auc": average_precision_score(y, prob),
         "roc_auc": roc_auc_score(y, prob),
         "f1": f1_score(y, pred),
-        "precision": precision_score(y, pred),
-        "recall": recall_score(y, pred),
+        "precision": precision_score(y, pred), #from prediction how much were really attack 
+        "recall": recall_score(y, pred), #of all actuall attacks how much were correctly attack?
         "fpr": fp / (fp + tn),
     }
 
 
 def main() -> None:
     X_tr, X_val, y_tr, y_val = load_split()
-    # Fit scaler/encoder on train only, then just *apply* it to validation.
+    # Fit scaler/encoder on train only, then just apply to validation.
     pre = pp.build_preprocessor()
     Xt_tr = pp.fit_transform_train(pre, X_tr)
     Xt_val = pp.transform(pre, X_val)
 
-    # Run the whole grid. We keep every fitted model in memory (they are tiny)
-    # so we can save the winner and its class-weight twin without refitting.
+    # GridSearch over all combinations of hyperparameters then save the results to CSV.
+    # TO save the winner and its class-weight twin without refitting.
     rows, models = [], {}
+
     for cw in CLASS_WEIGHTS:
         for pen in PENALTIES:
             for C in C_VALUES:
                 t0 = time.time()
                 m = make_model(C, pen, cw).fit(Xt_tr, y_tr)
-                row = {"C": C, "penalty": pen, "class_weight": cw or "default",
-                       **val_metrics(y_val, m.predict_proba(Xt_val)[:, 1]),
+                row = {"C": C, 
+                       "penalty": pen,
+                        "class_weight": cw or "default",
+                       **val_metrics(y_val, m.predict_proba(Xt_val)[:, 1]), #prop of attack class
                        "n_nonzero_coef": int(np.count_nonzero(m.coef_)),
                        "fit_seconds": round(time.time() - t0, 1)}
                 rows.append(row)
@@ -107,16 +110,33 @@ def main() -> None:
     other_cw = "balanced" if key[2] == "default" else "default"
     alt_key = (key[0], key[1], other_cw)
 
+    # Threshold tuning on VALIDATION only (test stays untouched). Each saved model
+    # gets its own threshold so the default-vs-balanced comparison stays fair.
+    # Pick = highest F1; the table keeps precision/recall/FPR for the trade-off discussion.
+    thr_rows, thresholds = [], {}
+    for k in (key, alt_key):
+        prob_val = models[k].predict_proba(Xt_val)[:, 1]
+        rows_k = [{"class_weight": k[2], "threshold": t, **val_metrics(y_val, prob_val, t)}
+                  for t in THRESHOLDS]
+        thresholds[k] = max(rows_k, key=lambda r: r["f1"])["threshold"]
+        thr_rows += rows_k
+    thr_log = pd.DataFrame(thr_rows).drop(columns=["pr_auc", "roc_auc"])  # same at every threshold
+    thr_log.round(4).to_csv(RESULTS / "threshold_tuning_validation.csv", index=False)
+    print("\nValidation threshold tuning:\n", thr_log.round(4).to_string(index=False))
+    print("Chosen thresholds (max F1):", {k[2]: t for k, t in thresholds.items()})
+
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(models[key], MODEL_DIR / "logistic_regression.joblib")
     joblib.dump(models[alt_key], MODEL_DIR / "logistic_regression_alt_weight.joblib")
     pp.save_preprocessor(pre, MODEL_DIR / "preprocessor.joblib")
-    pp.save_feature_metadata(pre, MODEL_DIR / "feature_metadata.json")
     (MODEL_DIR / "selected_config.json").write_text(json.dumps({
         "selection_metric": "validation PR-AUC",
-        "final": {"C": key[0], "penalty": key[1], "class_weight": key[2]},
-        "alt_weight_counterpart": {"C": alt_key[0], "penalty": alt_key[1], "class_weight": alt_key[2]},
-        "validation_metrics": {k: float(best[k]) for k in ["pr_auc", "roc_auc", "f1", "precision", "recall", "fpr"]},
+        "threshold_selection": "max validation F1 over 0.1..0.9",
+        "final": {"C": key[0], "penalty": key[1], "class_weight": key[2],
+                  "threshold": thresholds[key]},
+        "alt_weight_counterpart": {"C": alt_key[0], "penalty": alt_key[1], "class_weight": alt_key[2],
+                                   "threshold": thresholds[alt_key]},
+        "validation_metrics_at_0.5": {k: float(best[k]) for k in ["pr_auc", "roc_auc", "f1", "precision", "recall", "fpr"]},
     }, indent=2), encoding="utf-8")
     print("\nSelected:", key, "| saved to", MODEL_DIR)
 
