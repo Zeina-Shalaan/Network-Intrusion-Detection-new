@@ -1,2 +1,20 @@
-Logistic Regression/data/UNSW_NB15_testing-set.csv
-Logistic Regression/data/UNSW_NB15_training-set.csv
+# Python environments & caches
+.venv/
+venv/
+**/venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+.DS_Store
+
+# Raw datasets (large files — download instructions in README.md and data/README.md)
+data/raw/*.csv
+**/UNSW_NB15_training-set.csv
+**/UNSW_NB15_testing-set.csv
+
+# Trained model binaries and large serialized bundles
+**/saved_model/*.joblib
+**/data/processed/*.joblib

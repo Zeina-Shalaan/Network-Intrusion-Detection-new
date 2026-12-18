@@ -1,0 +1,41 @@
+Model,Rank,Feature,Importance_Mean,Importance_Std,Scoring_Metric,N_Repeats
+Logistic Regression,1,proto,0.194812,0.001616,attack_f1,5
+Logistic Regression,2,dttl,0.142279,0.001572,attack_f1,5
+Logistic Regression,3,state,0.091647,0.000922,attack_f1,5
+Logistic Regression,4,service,0.059818,0.000254,attack_f1,5
+Logistic Regression,5,dload,0.057757,0.000507,attack_f1,5
+Logistic Regression,6,ct_srv_dst,0.0468,0.000838,attack_f1,5
+Logistic Regression,7,dpkts,0.040069,0.000661,attack_f1,5
+Logistic Regression,8,sttl,0.037968,0.001002,attack_f1,5
+Logistic Regression,9,ct_state_ttl,0.035529,0.000727,attack_f1,5
+Logistic Regression,10,dmean,0.033799,0.000419,attack_f1,5
+Decision Tree,1,sttl,0.226379,0.001569,attack_f1,10
+Decision Tree,2,stcpb,0.090381,0.00077,attack_f1,10
+Decision Tree,3,ct_dst_sport_ltm,0.085786,0.000558,attack_f1,10
+Decision Tree,4,sbytes,0.080491,0.000786,attack_f1,10
+Decision Tree,5,smean,0.034758,0.000803,attack_f1,10
+Decision Tree,6,ct_srv_dst,0.019236,0.000847,attack_f1,10
+Decision Tree,7,ct_srv_src,0.01616,0.000635,attack_f1,10
+Decision Tree,8,dtcpb,0.014611,0.000414,attack_f1,10
+Decision Tree,9,sinpkt,0.01225,0.000431,attack_f1,10
+Decision Tree,10,dinpkt,0.011682,0.000503,attack_f1,10
+SVM,1,proto,0.182087,0.001142,attack_f1,5
+SVM,2,dttl,0.142118,0.001671,attack_f1,5
+SVM,3,state,0.09687,0.000855,attack_f1,5
+SVM,4,dload,0.08297,0.000965,attack_f1,5
+SVM,5,service,0.049387,0.000294,attack_f1,5
+SVM,6,ct_srv_dst,0.048375,0.000969,attack_f1,5
+SVM,7,sttl,0.020283,0.00068,attack_f1,5
+SVM,8,dloss,0.018567,0.00039,attack_f1,5
+SVM,9,dmean,0.016223,0.000241,attack_f1,5
+SVM,10,dwin,0.016095,0.000504,attack_f1,5
+Random Forest,1,ct_srv_dst,0.004278,0.000141,attack_f1,5
+Random Forest,2,service,0.004004,0.0003,attack_f1,5
+Random Forest,3,ct_dst_src_ltm,0.003143,0.000143,attack_f1,5
+Random Forest,4,ct_srv_src,0.002815,0.000253,attack_f1,5
+Random Forest,5,sbytes,0.002745,0.000344,attack_f1,5
+Random Forest,6,dmean,0.002364,0.000304,attack_f1,5
+Random Forest,7,smean,0.00205,0.000297,attack_f1,5
+Random Forest,8,synack,0.001688,0.000188,attack_f1,5
+Random Forest,9,dttl,0.001387,0.000194,attack_f1,5
+Random Forest,10,ct_dst_ltm,0.001379,0.000212,attack_f1,5

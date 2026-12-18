@@ -34,7 +34,7 @@ from sklearn.model_selection import train_test_split
 import preprocessing as pp
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
+DATA = ROOT.parent / "data" / "raw"
 MODEL_DIR = ROOT / "saved_model"
 RESULTS = ROOT / "results"
 

@@ -14,7 +14,9 @@ DROP_COLS = ["id", "label", "attack_cat"] #coloumns we dont want inside feautres
 
 
 #load the raw data set
-def load_raw_data(raw_dir="data/raw"): #shows were the csv file is
+DEFAULT_RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
+
+def load_raw_data(raw_dir=DEFAULT_RAW_DIR): #shows were the csv file is
     raw_path = Path(raw_dir) #create directory path convert path into obj
     train_df = pd.read_csv(raw_path / "UNSW_NB15_training-set.csv") #read csv file into pandas dataframe
     test_df = pd.read_csv(raw_path / "UNSW_NB15_testing-set.csv")#loads the testing data set

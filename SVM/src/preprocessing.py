@@ -9,7 +9,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT.parent / "data" / "raw"
 RESULTS_DIR = ROOT / "results"
 TRAIN_FILE = DATA_DIR / "UNSW_NB15_training-set.csv"
 TEST_FILE = DATA_DIR / "UNSW_NB15_testing-set.csv"

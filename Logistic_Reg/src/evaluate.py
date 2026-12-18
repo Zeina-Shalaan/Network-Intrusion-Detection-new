@@ -34,6 +34,7 @@ import preprocessing as pp
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+RAW_DATA = ROOT.parent / "data" / "raw"
 MODEL_DIR = ROOT / "saved_model"
 RESULTS = ROOT / "results"
 
@@ -62,7 +63,7 @@ def main() -> None:
     alt = joblib.load(MODEL_DIR / "logistic_regression_alt_weight.joblib")
     cfg = json.loads((MODEL_DIR / "selected_config.json").read_text(encoding="utf-8"))
 
-    test = pd.read_csv(DATA / "UNSW_NB15_testing-set.csv")
+    test = pd.read_csv(RAW_DATA / "UNSW_NB15_testing-set.csv")
     # attack_cat was cleaned in the EDA notebook and stored row-by-row next to
     # the label. We never feed it to the model it's only for the per-category
     # breakdown — but it must line up with the test rows, so we check.
