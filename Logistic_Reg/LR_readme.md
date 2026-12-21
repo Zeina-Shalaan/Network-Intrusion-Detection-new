@@ -44,9 +44,9 @@ Run from the repository root using the root virtual environment (`.venv`, Python
 Ran a 24-model validation grid (`C ∈ {0.001, 0.01, 0.1, 1, 10, 100}` × `penalty ∈ {l1, l2}` × `class_weight ∈ {None, "balanced"}`, solver `liblinear`, `max_iter=2000`; full log in [results/hyperparameter_comparison.csv](results/hyperparameter_comparison.csv)):
 
 - **Baseline (`C=1`, L2, default weight, val, `thr=0.5`):** Accuracy `0.936`, Precision `0.924`, Recall `0.988`, F1 `0.955`, FPR `0.174`, ROC-AUC `0.984`, PR-AUC `0.992`.
-- **Effect of `C` & Regularization:** Very strong penalty (`C=0.001`) hurts (`PR-AUC 0.9863`), while `C >= 0.1` plateaus (`0.9916–0.9925`). L1 and L2 score nearly identically, with L1 at `C=1` using only `63 / 192` non-zero coefficients, but L2 trains ~5× faster (`~30 s` vs. `130–212 s`).
-- **Effect of `class_weight` (val, `C=100`, L2, `thr=0.5`):** Because Attack is the `68%` majority, `"balanced"` down-weights attacks and cuts validation FPR from `16.7%` to `10.3%` (`Precision 0.9266 → 0.9518`, `Recall 0.9876 → 0.9496`, `PR-AUC 0.9922 → 0.9925`).
-- **Selected Configuration (highest validation PR-AUC = `0.9925`):**  
+- **Effect of `C` & Regularization:** Very strong penalty (`C=0.001`) hurts (`PR-AUC 0.9863`), while `C >= 0.1` plateaus (`0.9916–0.9926`). L1 and L2 score nearly identically, with L1 at `C=1` using only `63 / 192` non-zero coefficients, but L2 trains ~5× faster (`~30 s` vs. `130–212 s`).
+- **Effect of `class_weight` (val, `C=100`, L2, `thr=0.5`):** Because Attack is the `68%` majority, `"balanced"` down-weights attacks and cuts validation FPR from `16.7%` to `10.3%` (`Precision 0.9266 → 0.9518`, `Recall 0.9876 → 0.9496`, `PR-AUC 0.9922 → 0.9926`).
+- **Selected Configuration (highest validation PR-AUC = `0.9926`):**  
   `LogisticRegression(C=100.0, penalty="l2", class_weight="balanced", solver="liblinear", max_iter=2000, random_state=42)`
 
 ---
@@ -70,9 +70,9 @@ Two evaluations of the exact same selected model (`C=100`, L2, `balanced`) are s
 
 ## 5. Feature Relevance (RQ2)
 
-- **Linear Coefficients ([results/lr_coefficients.csv](results/lr_coefficients.csv), `results/coefficients.png`):** Strongest negative (normal-leaning) weights are `proto_tcp` (`-56.57`), `dload` (`-17.04`), `proto_igmp` (`-13.82`), `dloss` (`-11.66`), `state_CON` (`-10.33`), `proto_arp` (`-10.23`); strongest positive (attack-leaning) weights are `state_RST` (`+43.55`), `dttl` (`+28.03`), `dpkts` (`+16.52`), `service_dns` (`+6.32`). Under weak regularization (`C=100`), correlated one-hot columns can trade weight off against each other, making permutation importance more reliable.
+- **Linear Coefficients (selected config fit on the 80% split; [results/lr_coefficients.csv](results/lr_coefficients.csv), `results/lr_coefficients.png`):** Strongest negative (normal-leaning) weights are `proto_tcp` (`-56.57`), `dload` (`-17.04`), `proto_igmp` (`-13.82`), `dloss` (`-11.66`), `state_CON` (`-10.33`), `proto_arp` (`-10.23`); strongest positive (attack-leaning) weights are `state_RST` (`+43.55`), `dttl` (`+28.03`), `dpkts` (`+16.52`), `service_dns` (`+6.32`). Under weak regularization (`C=100`), correlated one-hot columns can trade weight off against each other, making permutation importance more reliable.
 - **Validation Permutation Importance (42 original raw features, `n_repeats=5`):**
-  - **PR-AUC drop ([results/lr_permutation_importance.csv](results/lr_permutation_importance.csv)):** Top 10 = `proto`, `dttl`, `state`, `service`, `dpkts`, `dloss`, `dload`, `dmean`, `ct_state_ttl`, `ct_src_dport_ltm`.
+  - **PR-AUC drop ([results/lr_permutation_importance.csv](results/lr_permutation_importance.csv), `results/lr_permutation_importance.png`):** Top 10 = `proto`, `dttl`, `state`, `service`, `dpkts`, `dloss`, `dload`, `dmean`, `ct_state_ttl`, `ct_src_dport_ltm`.
   - **Attack-F1 drop (in `../comparison/permutation_importance.csv` for 4-model comparability):** Top 10 = `proto`, `dttl`, `state`, `service`, `dload`, `ct_srv_dst`, `dpkts`, `sttl`, `ct_state_ttl`, `dmean`.
 - **Takeaway:** Connection type (`proto`, `state`, `service`) and destination behavior (`dttl`, `dload`, `dpkts`, `dmean`) drive Logistic Regression predictions. Heavy reliance on `dttl` is likely partly a UNSW-NB15 testbed artifact.
 
